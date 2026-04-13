@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Everest - Pro</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body, html {
+    height: 100%;
+    overflow: hidden;
+}
+
+/* 🔴 Tombol Musik */
+.music-control {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 10;
+}
+
+#playBtn {
+    background: #ef4444;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 999px;
+    font-weight: bold;
+    cursor: pointer;
+    animation: pulse 1.5s infinite;
+}
+
+/* animasi merah */
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(239,68,68,0); }
+    100% { transform: scale(1); }
+}
+
+@media(max-width:500px){
+    #playBtn {
+        font-size: 12px;
+        padding: 10px 15px;
+    }
+}
+
+/* Background HD */
+.bg-everest {
+    background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1920');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: filter 0.6s ease-in-out;
+}
+
+.blurred {
+    filter: blur(12px) brightness(0.7);
+    pointer-events: none;
+}
+
+/* Loading */
+#loading-screen {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 9999;
+}
+
+.loader {
+    border: 4px solid rgba(255,255,255,0.1);
+    border-top: 4px solid #38bdf8;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* UI asli kamu (tidak diubah) */
+.main-box {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(5px);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    width: 400px;
+    text-align: left;
+}
+
+.main-box h2 {
+    margin-bottom: 25px;
+    color: #1e293b;
+    text-align: center;
+    font-weight: 800;
+}
+
+label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #475569;
+    display: block;
+    margin-bottom: 5px;
+    margin-left: 5px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.1);
+    background: rgba(255,255,255,0.9);
+    font-size: 14px;
+    outline: none;
+}
+
+textarea {
+    height: 100px;
+    resize: none;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+#notification {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    z-index: 1000;
+    text-align: center;
+    width: 320px;
+}
+
+.close-btn {
+    background: #10b981;
+    margin-top: 20px;
+}
+
+.limit-badge {
+    display: inline-block;
+    margin-top: 15px;
+    font-size: 11px;
+    background: #e2e8f0;
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔴 TOMBOL PLAY -->
+<div class="music-control">
+    <button onclick="playMusic()" id="playBtn">
+        ▶ Klik dulu untuk mulai musik
+    </button>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgMusic" loop>
+    <source src="https://cdn.jsdelivr.net/gh/DAVV7/tugas-sbk@eaefeb17a703bfd64e2201cc97769017531b7064/YTDown.com_YouTube_Rosa-Linn-SNAP-Lyrics_Media_--eH76tgoNw_009_128k%20(1)%20(1).mp3" type="audio/mpeg">
+</audio>
+
+<div id="loading-screen">
+    <div class="loader"></div>
+    <p>OPTIMIZING RESOURCES</p>
+</div>
+
+<div class="bg-everest" id="mainContainer">
+    <div class="main-box">
+        <h2>Kirim Pesan</h2>
+
+        <label>NAMA LENGKAP</label>
+        <input type="text" id="userName">
+
+        <label>PESAN</label>
+        <textarea id="userMessage"></textarea>
+
+        <label>SAYA ADALAH</label>
+        <select id="userRole">
+            <option value="Pelajar">Pelajar</option>
+            <option value="Guru">Guru</option>
+        </select>
+
+        <button onclick="handleSubmit()">Kirim Sekarang</button>
+
+        <center><span class="limit-badge" id="limitText">Sisa kuota: 5/5</span></center>
+    </div>
+</div>
+
+<div id="notification">
+    <h3>Berhasil Terkirim!</h3>
+    <p id="notifDetail"></p>
+    <button class="close-btn" onclick="closeNotif()">Selesai</button>
+</div>
+
+<script>
+// 🔴 play music
+function playMusic(){
+    const audio = document.getElementById('bgMusic');
+    audio.play();
+
+    const btn = document.getElementById('playBtn');
+    btn.innerText = "🎵 Musik diputar";
+    btn.style.background = "#22c55e";
+    btn.style.animation = "none";
+}
+
+// loading
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('loading-screen').style.display = 'none';
+    }, 2000);
+});
+
+// sensor
+const badWords = ['anjing','babi','tolol','goblok','bangsat','asu','bodoh'];
+
+function censorText(text){
+    let t = text;
+    badWords.forEach(w=>{
+        t = t.replace(new RegExp(w,'gi'),'***');
+    });
+    return t;
+}
+
+// submit
+async function handleSubmit() {
+    const name = document.getElementById('userName').value.trim();
+    const message = document.getElementById('userMessage').value.trim();
+    const role = document.getElementById('userRole').value;
+
+    if (!name || !message) {
+        alert("Nama dan Pesan tidak boleh kosong!");
+        return;
+    }
+
+    const today = new Date().toLocaleDateString();
+    let data = JSON.parse(localStorage.getItem('everest_limit')) || { date: today, count: 0 };
+
+    if (data.date !== today) data = { date: today, count: 0 };
+
+    if (data.count >= 5) {
+        alert("Batas pengiriman hari ini habis!");
+        return;
+    }
+
+    const finalMessage = censorText(message);
+
+    try {
+        const res = await fetch("https://formspree.io/f/xdayonzz", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nama: name,
+                pesan: finalMessage,
+                role: role
+            })
+        });
+
+        if (res.ok) {
+            data.count++;
+            localStorage.setItem('everest_limit', JSON.stringify(data));
+            updateLimitDisplay(data.count);
+
+            document.getElementById('notifDetail').innerHTML =
+                `<b>${name}</b> (${role})<br><br>"${finalMessage}"`;
+
+            document.getElementById('mainContainer').classList.add('blurred');
+            document.getElementById('notification').style.display = 'block';
+        } else {
+            alert("Gagal kirim!");
+        }
+
+    } catch {
+        alert("Error koneksi!");
+    }
+}
+
+function closeNotif() {
+    document.getElementById('mainContainer').classList.remove('blurred');
+    document.getElementById('notification').style.display = 'none';
+    document.getElementById('userName').value = '';
+    document.getElementById('userMessage').value = '';
+}
+
+function updateLimitDisplay(count) {
+    document.getElementById('limitText').innerText = `Sisa kuota: ${5 - count}/5`;
+}
+
+const initialData = JSON.parse(localStorage.getItem('everest_limit'));
+if (initialData && initialData.date === new Date().toLocaleDateString()) {
+    updateLimitDisplay(initialData.count);
+}
+</script>
+
+</body>
+</html>
